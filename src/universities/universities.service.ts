@@ -10,7 +10,8 @@ export class UniversitiesService {
   async list(query: ListUniversitiesDto) {
     const where: Prisma.UniversityWhereInput = {
       isPublished: true, deletedAt: null,
-      ...(query.search ? { OR: [{ name: { contains: query.search, mode: 'insensitive' } }, { city: { contains: query.search, mode: 'insensitive' } }] } : {}),
+      OR: [{ destinationId: null }, { destination: { isPublished: true, deletedAt: null } }],
+      ...(query.search ? { AND: [{ OR: [{ name: { contains: query.search, mode: 'insensitive' } }, { city: { contains: query.search, mode: 'insensitive' } }] }] } : {}),
       ...(query.destination ? { destination: { slug: query.destination } } : {}),
     };
     const [data, total] = await this.prisma.$transaction([
@@ -20,7 +21,7 @@ export class UniversitiesService {
     return listResponse(data, total, query.page, query.pageSize);
   }
   async bySlug(slug: string) {
-    const university = await this.prisma.university.findFirst({ where: { slug, isPublished: true, deletedAt: null }, include: { destination: true, programs: { where: { isPublished: true, deletedAt: null } }, scholarships: { where: { isPublished: true, deletedAt: null } } } });
+    const university = await this.prisma.university.findFirst({ where: { slug, isPublished: true, deletedAt: null, OR: [{ destinationId: null }, { destination: { isPublished: true, deletedAt: null } }] }, include: { destination: true, programs: { where: { isPublished: true, deletedAt: null } }, scholarships: { where: { isPublished: true, deletedAt: null } } } });
     if (!university) throw new NotFoundException('University not found');
     return university;
   }

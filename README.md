@@ -5,24 +5,24 @@ NestJS + TypeScript REST API using Prisma ORM and PostgreSQL. The frontend was n
 ## Requirements
 
 - Node.js 20 or newer
-- PostgreSQL 15 or newer
-- npm
+- PostgreSQL 17
+- pnpm 11
 
 ## Local setup
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env
-# Set DATABASE_URL and replace both JWT secrets with independent random values (32+ characters).
-npx prisma generate
-npx prisma migrate dev --name init
-npm run prisma:seed
-npm run start:dev
+# Set DATABASE_URL and replace JWT_ACCESS_SECRET with a random 32+ character value.
+pnpm prisma:generate
+pnpm prisma:deploy
+pnpm prisma:seed
+pnpm start:dev
 ```
 
 API base URL: `http://localhost:3001/api/v1`. Swagger UI: `http://localhost:3001/docs`.
 
-Production deployment runs `npm run prisma:deploy` before `npm run start:prod`. Do not commit `.env` or use the example credentials outside local development. Put the API behind HTTPS; configure a trusted email provider before enabling account recovery.
+Production deployment runs `pnpm prisma:deploy` before `pnpm start:prod`. Do not commit `.env` or use development credentials outside local development. See `docs/IMPLEMENTATION-STATUS.md` for the exact implemented/pending scope and `docs/DEPLOYMENT.md` for deployment requirements.
 
 ## Implemented endpoint handlers
 
@@ -37,7 +37,7 @@ Production deployment runs `npm run prisma:deploy` before `npm run start:prod`. 
 
 ## Planned endpoint contract
 
-These routes are part of the agreed API surface, but their controllers/services are not implemented yet. Authentication guards and owner-scoped handlers must be completed before using any `/me/*` route.
+The detailed live inventory is maintained in `docs/API-COVERAGE.md`. The table below contains remaining or extended contracts and may overlap with core endpoints that are now implemented.
 
 | Area | Method and path | Expected behavior |
 | --- | --- | --- |
